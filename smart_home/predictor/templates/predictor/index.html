@@ -1,0 +1,169 @@
+{% load crispy_forms_tags %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Home Energy Predictor</title>
+    <!-- Load Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { 
+            background-color: #f0f2f5; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-bottom: 50px;
+        }
+        .main-card {
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .header-bg { 
+            background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+            color: white; 
+            padding: 25px 20px; 
+        }
+        .section-card {
+            background-color: #ffffff;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: transform 0.2s ease;
+        }
+        .section-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 8px;
+        }
+        .icon-temp { color: #dc3545; }
+        .icon-humidity { color: #0dcaf0; }
+        .icon-time { color: #6c757d; }
+        .icon-env { color: #198754; }
+        
+        /* Customizing Crispy Forms labels */
+        .col-form-label {
+            font-weight: 500;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+        .form-control {
+            border-radius: 6px;
+        }
+        .form-control:focus {
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            
+            <div class="card main-card">
+                <div class="header-bg text-center">
+                    <h1 class="mb-1 fw-bold"><i class="fa-solid fa-house-signal me-2"></i>Smart Energy Predictor</h1>
+                    <p class="mb-0 mt-2 text-light opacity-75">Enter current home sensor readings to forecast your energy load.</p>
+                </div>
+                
+                <div class="card-body p-4 p-md-5 bg-light">
+                    
+                    <!-- Prediction Result Alert -->
+                    {% if prediction %}
+                        <div class="alert {{ alert_class }} text-center fw-bold fs-4 py-3 shadow-sm border-0" role="alert">
+                            {% if alert_class == 'alert-danger' %}
+                                <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                            {% else %}
+                                <i class="fa-solid fa-check-circle me-2"></i>
+                            {% endif %}
+                            {{ prediction }}
+                        </div>
+                        <hr class="my-4 text-muted">
+                    {% endif %}
+
+                    <!-- Input Form -->
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- Temperatures Section -->
+                            <div class="col-md-6">
+                                <div class="section-card">
+                                    <div class="section-title">
+                                        <i class="fa-solid fa-temperature-half icon-temp me-2"></i>Temperatures (°C)
+                                    </div>
+                                    {{ form.T1|as_crispy_field }}
+                                    {{ form.T3|as_crispy_field }}
+                                    {{ form.T8|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                            <!-- Humidities Section -->
+                            <div class="col-md-6">
+                                <div class="section-card">
+                                    <div class="section-title">
+                                        <i class="fa-solid fa-droplet icon-humidity me-2"></i>Humidities (%)
+                                    </div>
+                                    {{ form.RH_1|as_crispy_field }}
+                                    {{ form.RH_3|as_crispy_field }}
+                                    {{ form.RH_8|as_crispy_field }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-2">
+                            <!-- Outdoor Environment Section -->
+                            <div class="col-md-6">
+                                <div class="section-card h-100">
+                                    <div class="section-title">
+                                        <i class="fa-solid fa-cloud-sun icon-env me-2"></i>Outdoor Environment
+                                    </div>
+                                    {{ form.T_out|as_crispy_field }}
+                                    {{ form.Press_mm_hg|as_crispy_field }}
+                                </div>
+                            </div>
+
+                            <!-- Temporal Patterns Section -->
+                            <div class="col-md-6">
+                                <div class="section-card h-100">
+                                    <div class="section-title">
+                                        <i class="fa-regular fa-clock icon-time me-2"></i>Temporal Patterns
+                                    </div>
+                                    {{ form.hour|as_crispy_field }}
+                                    {{ form.day_of_week|as_crispy_field }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-5">
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold py-3 shadow-sm rounded-3">
+                                <i class="fa-solid fa-bolt me-2"></i> Run Energy Prediction
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
